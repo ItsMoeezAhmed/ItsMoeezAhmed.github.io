@@ -166,7 +166,7 @@ section{padding:90px 0}
 .featured p{color:var(--muted);margin-bottom:22px}
 @media(max-width:860px){.featured{grid-template-columns:1fr}.featured .info{padding:24px}}
 .filters{display:flex;gap:10px;margin:44px 0 30px;flex-wrap:wrap}
-.filters button{background:var(--bg2);color:var(--muted);border:1px solid var(--line);padding:10px 20px;border-radius:999px;font:500 14px Inter;transition:.25s}
+.filters button{text-transform:capitalize;background:var(--bg2);color:var(--muted);border:1px solid var(--line);padding:10px 20px;border-radius:999px;font:500 14px Inter;transition:.25s}
 .filters button:hover{color:var(--text);border-color:#3a3a48}
 .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -375,14 +375,10 @@ footer a:hover{color:var(--text)}
 
     <div class="featured rv" id="featured" data-fx></div>
 
-    <div class="filters rv" id="filters">
-      <button class="on" data-f="all">All</button>
-      <button data-f="travel">Travel</button>
-      <button data-f="gaming">Gaming</button>
-    </div>
+    <div class="filters rv" id="filters"></div>
     <div class="grid" id="grid"></div>
     <div class="more"><button class="btn ghost" id="more" data-mag>Load more</button></div>
-    <div class="soon rv">🏡 Real estate showcase coming soon.</div>
+    <div class="soon rv" id="soon">🏡 Real estate showcase coming soon.</div>
   </div>
 </section>
 
@@ -481,7 +477,9 @@ footer a:hover{color:var(--text)}
 <script>
 /* ================= EDIT YOUR CONTENT HERE ================= */
 
-/* Videos: id = the part of the YouTube link after youtu.be/ (before the ?) */
+/* Videos: id = the part of the YouTube link after youtu.be/ (before the ?)
+   cat = "travel", "gaming" or "real estate" (a new filter button appears automatically)
+   Every line must end with a comma. To add a video, copy a line, paste it below and change it. */
 const videos = [
   {id:"vgVRRl3p-NI", cat:"travel", title:"Chris's Vlog"},
   {id:"-h9YCgsRhf4", cat:"travel", title:"Cameron's Vlog"},
@@ -491,7 +489,7 @@ const videos = [
   {id:"ocOCv_Ff0oA", cat:"gaming", title:"GTA 5 funny montage"},
   {id:"AVkDtQjOvAY", cat:"gaming", title:"GTA 6 First Gameplay"},
   {id:"2DrB7V5gBdc", cat:"gaming", title:"Phantom Blade Zero Gameplay"},
-  {id:"acX81w28LKA", cat:"gaming", title:"Top 10 Things About GTA 6"}
+  {id:"acX81w28LKA", cat:"gaming", title:"Top 10 Things About GTA 6"},
 ];
 
 /* Testimonials: add REAL client quotes only (e.g. from Upwork/Fiverr reviews).
@@ -526,8 +524,10 @@ if (!reduce) setInterval(() => {
 }, 2400);
 
 /* ----- featured video + grid ----- */
-const featured = videos[0];
-const rest = videos.slice(1);
+/* FEATURED_ID = the video shown big at the top. It also stays in its own category below. */
+const FEATURED_ID = "n6ULpg8SMq0"; /* Cinematic Showreel */
+const featured = videos.find(v => v.id === FEATURED_ID) || videos[0];
+const rest = videos;
 $('#featured').innerHTML = `
   <button class="thumb" data-id="${featured.id}" aria-label="Play ${esc(featured.title)}">
     <img src="https://i.ytimg.com/vi/${featured.id}/maxresdefault.jpg" alt="${esc(featured.title)}" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${featured.id}/hqdefault.jpg'">
@@ -539,6 +539,12 @@ $('#featured').innerHTML = `
     <button class="btn primary" data-id="${featured.id}" style="align-self:flex-start" data-mag>Watch now
       <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>`;
+
+/* filter buttons are built automatically from the categories used in the list above */
+const cats = ['all', ...new Set(videos.map(v => v.cat))];
+$('#filters').innerHTML = cats.map((c, i) => `<button class="${i ? '' : 'on'}" data-f="${esc(c)}">${c === 'all' ? 'All' : esc(c)}</button>`).join('');
+/* hide the "coming soon" strip once a real estate video exists */
+if (videos.some(v => v.cat === 'real estate')) $('#soon').remove();
 
 let filter = 'all', shown = 6;
 function render() {
